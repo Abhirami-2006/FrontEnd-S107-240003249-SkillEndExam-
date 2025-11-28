@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drag & Drop Courses</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+        display: flex;
+        justify-content: center;
+        padding: 30px;
+    }
+    #courseList {
+        width: 320px;
+        background: #fff;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .course {
+        padding: 12px;
+        margin: 8px 0;
+        background: #e8e8ff;
+        border-radius: 8px;
+        cursor: grab;
+        font-size: 18px;
+    }
+    .course.dragging {
+        opacity: 0.4;
+    }
+</style>
+</head>
+<body>
+
+<div id="courseList">
+    <h2>Courses (Drag to reorder)</h2>
+
+    <div class="course" draggable="true">Data Structures</div>
+    <div class="course" draggable="true">DBMS</div>
+    <div class="course" draggable="true">Computer Networks</div>
+    <div class="course" draggable="true">Operating Systems</div>
+    <div class="course" draggable="true">Machine Learning</div>
+</div>
+
+<script>
+const courses = document.querySelectorAll(".course");
+const list = document.getElementById("courseList");
+
+courses.forEach(course => {
+    course.addEventListener("dragstart", () => {
+        course.classList.add("dragging");
+    });
+
+    course.addEventListener("dragend", () => {
+        course.classList.remove("dragging");
+    });
+});
+
+list.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    const dragging = document.querySelector(".dragging");
+    const afterElement = getDragAfterElement(list, e.clientY);
+
+    if (!afterElement) {
+        list.appendChild(dragging);
+    } else {
+        list.insertBefore(dragging, afterElement);
+    }
+});
+
+function getDragAfterElement(container, y) {
+    const elements = [...container.querySelectorAll(".course:not(.dragging)")];
+
+    return elements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+
+        if (offset < 0 && offset > closest.offset) {
+            return { offset, element: child };
+        } else {
+            return closest;
+        }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+}
+</script>
+
+</body>
+</html>
